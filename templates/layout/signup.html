@@ -1,0 +1,3 @@
+{% extends "layout/base.html" %}
+{% block title %}Sign up | Go Seva Samiti{% endblock %}
+{% block content %}<section class="panel"><h1>Join Go Seva</h1><p class="muted">Create an account to share your support and photos.</p><form method="post" enctype="multipart/form-data">{% csrf_token %}{{ form.non_field_errors }}{% for field in form %}<div class="field"><label for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{% if field.help_text %}<div class="helptext">{{ field.help_text|safe }}</div>{% endif %}{{ field.errors }}</div>{% endfor %}<button class="button" type="submit">Create account</button></form><p class="muted">Already a member? <a style="color:#176b45;font-weight:700" href="{% url 'login' %}">Log in</a></p></section>{% endblock %}
