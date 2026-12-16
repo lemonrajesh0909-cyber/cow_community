@@ -23,6 +23,13 @@ import os
 @csrf_exempt
 def create_admin(request):
     if request.method == "POST":
+        
+        token = request.headers.get("X-Admin-Token")
+        expected_token = os.environ.get("ADMIN_CREATION_TOKEN")
+        
+        if not expected_token or token != expected_token:
+            return HttpResponse("Unauthorized", status=401)
+            
         token = request.headers.get("X-Admin-Token")
 
         if token != os.environ.get("SECRET_KEY"):
