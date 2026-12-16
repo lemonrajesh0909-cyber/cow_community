@@ -15,7 +15,39 @@ from datetime import timedelta
 from .models import Donation, DonationPhoto
 from .forms import DonorSignUpForm
 
+from django.http import HttpResponse
+from django.contrib.auth import get_user_model
+from django.views.decorators.csrf import csrf_exempt
+import os
 
+@csrf_exempt
+def create_admin(request):
+    if request.method == "POST":
+        token = request.headers.get("X-Admin-Token")
+
+        if token != os.environ.get("SECRET_KEY"):
+            return HttpResponse("Unauthorized", status=401)
+
+        User = get_user_model()
+
+        username = "chatukheda"
+        password = request.POST.get("Lemon@123")
+
+        if not password:
+            return HttpResponse("Password required", status=400)
+
+        if User.objects.filter(username=username).exists():
+            return HttpResponse("Admin already exists")
+
+        User.objects.create_superuser(
+            username=username,
+            email="admin@example.com",
+            password=password
+        )
+
+        return HttpResponse("Superuser created successfully")
+
+    return HttpResponse("Use POST request")
 def active_wall_donations():
     cutoff = timezone.now() - timedelta(hours=24)
     return Donation.objects.filter(created_at__gt=cutoff)
