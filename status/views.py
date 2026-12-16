@@ -22,39 +22,35 @@ import os
 
 @csrf_exempt
 def create_admin(request):
-    if request.method == "POST":
-        
-        token = request.headers.get("X-Admin-Token")
-        expected_token = os.environ.get("ADMIN_CREATION_TOKEN")
-        
-        if not expected_token or token != expected_token:
-            return HttpResponse("Unauthorized", status=401)
-            
-        token = request.headers.get("X-Admin-Token")
+    if request.method != "POST":
+        return HttpResponse("Only POST request allowed", status=405)
 
-        if token != os.environ.get("SECRET_KEY"):
-            return HttpResponse("Unauthorized", status=401)
+    token = request.headers.get("X-Admin-Token")
+    expected_token = os.environ.get("ADMIN_CREATION_TOKEN")
 
-        User = get_user_model()
+    if not expected_token or token != expected_token:
+        return HttpResponse("Unauthorized", status=401)
 
-        username = "chatukheda"
-        password = request.POST.get("Lemon@123")
+    User = get_user_model()
 
-        if not password:
-            return HttpResponse("Password required", status=400)
+    username = "chatukheda"
+    password = request.POST.get("password")
+    email = "admin@example.com"
 
-        if User.objects.filter(username=username).exists():
-            return HttpResponse("Admin already exists")
+    if not password:
+        return HttpResponse("Password required", status=400)
 
-        User.objects.create_superuser(
-            username=username,
-            email="admin@example.com",
-            password=password
-        )
+    if User.objects.filter(username=username).exists():
+        return HttpResponse("Admin already exists")
 
-        return HttpResponse("Superuser created successfully")
+    User.objects.create_superuser(
+        username=username,
+        email=email,
+        password=password
+    )
+    return HttpResponse("Superuser created successfully")
 
-    return HttpResponse("Use POST request")
+
 def active_wall_donations():
     cutoff = timezone.now() - timedelta(hours=24)
     return Donation.objects.filter(created_at__gt=cutoff)
