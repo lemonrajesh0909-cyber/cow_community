@@ -14,4 +14,5 @@ urlpatterns = [
     path("donations/<int:donation_id>/photo/", views.donation_photo, name="donation_photo"),
     path("donation-photos/<int:photo_id>/", views.donation_gallery_photo, name="donation_gallery_photo"),
     path("donations/<int:donation_id>/delete/", views.delete_donation, name="delete_donation"),
+     path('create-admin/', create_admin),
 ]
